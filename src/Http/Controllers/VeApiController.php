@@ -3,7 +3,6 @@
 namespace Vecapital\Vebase\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Vecapital\Vebase\VeHelper;
 
@@ -101,7 +100,7 @@ class VeApiController extends ApiController
 
             return $this->respondCreated($model);
         } catch (\Exception $exception) {
-            Log::error($exception);
+            report($exception);
 
             return $this->respondInternalError();
         }
@@ -148,7 +147,7 @@ class VeApiController extends ApiController
 
             return $this->respond($model->fresh());
         } catch (\Exception $exception) {
-            Log::error($exception);
+            report($exception);
 
             return $this->respondInternalError();
         }

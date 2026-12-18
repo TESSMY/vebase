@@ -369,7 +369,7 @@ class VeController extends Controller
             // The rollback cannot reach the disk: without this every failed create left its
             // uploads behind with nothing referencing them.
             $this->deleteFiles($stored);
-            Log::error($exception);
+            report($exception);
             flash()->error($this->failureMessage('creating', $exception));
 
             return back()->withInput($this->flashableInput($request));
@@ -513,7 +513,7 @@ class VeController extends Controller
         } catch (\Exception $exception) {
             DB::rollBack();
             $this->deleteFiles($stored);
-            Log::error($exception);
+            report($exception);
             flash()->error($this->failureMessage('updating', $exception));
 
             return back()->withInput($this->flashableInput($request));
@@ -548,7 +548,7 @@ class VeController extends Controller
             throw $exception;
         } catch (\Exception $exception) {
             DB::rollBack();
-            Log::error($exception);
+            report($exception);
             flash()->error($this->failureMessage('deleting', $exception));
 
             return back();
@@ -582,7 +582,7 @@ class VeController extends Controller
             // the import failed -- re-running it then duplicated or re-applied those rows.
             DB::transaction(fn () => Excel::import(new ModelsImport($this->model), $request->file('import_file')));
         } catch (\Exception $exception) {
-            Log::error($exception);
+            report($exception);
             flash()->error($this->failureMessage('importing', $exception));
 
             return back();

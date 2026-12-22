@@ -199,7 +199,7 @@ class VeController extends Controller
             $models = $models->withTrashed();
         }
 
-        $models = VeHelper::applySearch($models, $this->model->searchable ?? [], $search);
+        $models = $this->applyIndexSearch($request, $models, $search);
 
         // The index table walks `relation` index fields per row, so without this a listing of
         // N rows issues N extra queries for each of them.
@@ -207,7 +207,7 @@ class VeController extends Controller
             $models = $models->with($eagerLoads);
         }
 
-        $models = $this->applyDefaultOrder($this->applySort($request, $models))->paginate($limit)->withQueryString();
+        $models = $this->paginateIndex($this->applyDefaultOrder($this->applySort($request, $models)), $limit)->withQueryString();
 
         $compact = [
             'routeModel' => Str::singular($this->routeName),
@@ -229,6 +229,24 @@ class VeController extends Controller
             // default vendor view
             return View::make('vebase::index', $compact);
         }
+    }
+
+    /**
+     * Applies the search term to the index query. Override on large tables, where the default
+     * `LIKE '%term%'` on every searchable column cannot use an index.
+     */
+    protected function applyIndexSearch(Request $request, $query, ?string $search)
+    {
+        return VeHelper::applySearch($query, $this->model->searchable ?? [], $search);
+    }
+
+    /**
+     * Pages the index query. paginate() counts every matching row first; override with
+     * simplePaginate() on tables too large to count on each page view.
+     */
+    protected function paginateIndex($query, int $limit)
+    {
+        return $query->paginate($limit);
     }
 
     /**
